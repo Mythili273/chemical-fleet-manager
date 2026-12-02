@@ -22,12 +22,12 @@ export function StatCard({ label, value, detail, icon, trend, accent = false }: 
     <article className={cn("stat-card", accent && "stat-card-accent")}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className={cn("text-sm font-medium text-muted-foreground", accent && "text-primary-foreground/70")}>{label}</p>
-          <p className={cn("mt-3 font-display text-[1.7rem] font-bold tracking-tight text-foreground", accent && "text-primary-foreground")}>{value}</p>
+          <p className={cn("text-sm font-medium text-muted-foreground", accent && "text-accent-card-foreground/70")}>{label}</p>
+          <p className={cn("mt-3 font-display text-[1.7rem] font-bold tracking-tight text-foreground", accent && "text-accent-card-foreground")}>{value}</p>
         </div>
-        <div className={cn("grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary", accent && "bg-primary-foreground/15 text-primary-foreground")}>{icon}</div>
+        <div className={cn("grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary", accent && "bg-accent-card-foreground/10 text-accent-card-foreground")}>{icon}</div>
       </div>
-      <div className={cn("mt-3 flex items-center gap-1.5 text-xs text-muted-foreground", accent && "text-primary-foreground/75")}>
+      <div className={cn("mt-3 flex items-center gap-1.5 text-xs text-muted-foreground", accent && "text-accent-card-foreground/70")}>
         {trend === "up" ? <ArrowUpRight className="size-3.5 text-success" /> : null}
         {trend === "down" ? <ArrowDownRight className="size-3.5 text-destructive" /> : null}
         <span>{detail}</span>
