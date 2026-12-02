@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep transport records in the shared React provider and all money/profit calculations in the transport domain module so every screen reports the same values; local browser persistence is the fallback until a backend is configured.
