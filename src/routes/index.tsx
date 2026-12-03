@@ -1,85 +1,408 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowRight, CheckCircle2, CircleDollarSign, Clock3, Plus, Route as RouteIcon, Truck } from "lucide-react";
-import { toast } from "sonner";
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Droplets,
+  Factory,
+  FlaskConical,
+  PhoneCall,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 
-import { useTripDialog } from "@/components/app-shell";
 import { useTransport } from "@/components/transport-provider";
-import { PageHeader, StatCard, TripStatusBadge } from "@/components/transport-ui";
-import { formatDate, formatMoney, getLorry, getMonthlySeries, tripProfit, type TripStatus } from "@/lib/transport";
+import { getLorryAvailability } from "@/lib/transport";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "Overview | My Transport Manager" },
-    { name: "description", content: "Live overview of chemical transport trips, fleet activity, income and operating profit." },
-    { property: "og:title", content: "Transport Overview | My Transport Manager" },
-    { property: "og:description", content: "Track every lorry, trip, payment and expense from one clear dashboard." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
-  component: Dashboard,
+  head: () => ({
+    meta: [
+      { title: "ChemLine Logistics | Industrial Chemical Transportation Company" },
+      {
+        name: "description",
+        content:
+          "Certified 3-lorry chemical transportation company providing safe company-to-company bulk acid, alkali, and solvent deliveries.",
+      },
+    ],
+  }),
+  component: HomePage,
 });
 
-function Dashboard() {
-  const { trips, lorries, updateTrip } = useTransport();
-  const { openAddTrip, openTrip } = useTripDialog();
-  const activeTrips = trips.filter((trip) => trip.status === "In Transit");
-  const completedTrips = trips.filter((trip) => trip.status === "Delivered");
-  const income = trips.reduce((sum, trip) => sum + trip.payment, 0);
-  const currentTrips = trips.filter((trip) => trip.status !== "Delivered").slice(0, 5);
-  const monthlySeries = getMonthlySeries(trips);
-  const totalProfit = trips.reduce((sum, trip) => sum + tripProfit(trip), 0);
-
-  function changeStatus(id: string, tripNumber: string, status: TripStatus) {
-    updateTrip(id, { status });
-    toast.success(`${tripNumber} marked ${status}`);
-  }
+function HomePage() {
+  const { company, lorries, trips } = useTransport();
 
   return (
     <div className="page-enter">
-      <PageHeader eyebrow="Operations centre" title="Good morning, Arjun" description="Here’s what’s happening across your fleet and trips today." action={<button onClick={openAddTrip} className="inline-flex h-10 items-center gap-2 rounded-xl border bg-card px-4 text-sm font-bold shadow-sm hover:bg-secondary"><Plus className="size-4 text-primary" />Create trip</button>} />
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Business summary">
-        <StatCard label="Total trips" value={String(trips.length)} detail={`${trips.filter((trip) => trip.status === "Pending").length} upcoming trips scheduled`} icon={<RouteIcon className="size-5" />} trend="up" />
-        <StatCard label="Active trips" value={String(activeTrips.length)} detail="Lorries currently on the road" icon={<Truck className="size-5" />} />
-        <StatCard label="Completed trips" value={String(completedTrips.length)} detail={`${Math.round((completedTrips.length / trips.length) * 100)}% completion rate`} icon={<CheckCircle2 className="size-5" />} trend="up" />
-        <StatCard label="Total income" value={formatMoney(income, true)} detail={`${formatMoney(totalProfit, true)} total operating profit`} icon={<CircleDollarSign className="size-5" />} trend="up" accent />
-      </section>
+      {/* 1. Hero Section with Full-Bleed Chemical Tanker Lorry Banner */}
+      <section className="relative overflow-hidden bg-[#0B1D3A] text-white">
+        <img
+          src="/images/hero-chemical-tanker.jpg"
+          alt="ChemLine Logistics stainless steel chemical tanker lorry on expressway"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07152B]/95 via-[#0B1D3A]/85 to-[#1E3A8A]/55" />
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.75fr)]">
-        <article className="card-surface min-w-0 p-5 sm:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="font-display text-base font-bold">Income & profit</h2><p className="mt-1 text-xs text-muted-foreground">Monthly performance across all completed and scheduled trips</p></div><div className="flex items-center gap-4 text-xs font-medium text-muted-foreground"><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-primary" />Income</span><span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-chart-2" />Profit</span></div></div>
-          <div className="mt-6 h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%"><AreaChart data={monthlySeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <defs><linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--primary)" stopOpacity={0.2} /><stop offset="100%" stopColor="var(--primary)" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-              <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 12 }} dy={10} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} tickFormatter={(value: number) => `₹${value / 1000}k`} />
-              <Tooltip contentStyle={{ background: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", boxShadow: "var(--shadow-float)", fontSize: "12px" }} formatter={(value) => formatMoney(Number(value))} />
-              <Area type="monotone" dataKey="income" name="Income" stroke="var(--primary)" strokeWidth={2.5} fill="url(#incomeFill)" activeDot={{ r: 5 }} />
-              <Area type="monotone" dataKey="profit" name="Profit" stroke="var(--chart-2)" strokeWidth={2} fill="transparent" />
-            </AreaChart></ResponsiveContainer>
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/30 bg-blue-500/20 px-4 py-1.5 text-xs font-bold tracking-wide text-blue-100 backdrop-blur-sm">
+              <ShieldCheck className="size-4 text-blue-300" />
+              <span>PESO Certified • Dedicated 3-Lorry Chemical Fleet</span>
+            </div>
+
+            <h1 className="mt-6 font-display text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-[3.35rem]">
+              Safe, Reliable Industrial Chemical Transportation
+            </h1>
+
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200 sm:text-lg">
+              {company.name} delivers bulk acids, caustic alkalis, peroxides, and industrial
+              chemicals directly from loading plant to delivery company with specialized tankers and
+              hazmat-certified drivers.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link
+                to="/trip-enquiry"
+                className="inline-flex h-13 items-center gap-2.5 rounded-xl bg-primary px-7 text-sm font-extrabold text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-highlight"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="size-4" />
+              </Link>
+
+              <Link
+                to="/fleet"
+                className="inline-flex h-13 items-center gap-2.5 rounded-xl border border-white/30 bg-white/10 px-6 text-sm font-bold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                <Truck className="size-4" />
+                <span>Explore Our 3 Lorries</span>
+              </Link>
+            </div>
           </div>
-        </article>
-
-        <article className="card-surface p-5 sm:p-6">
-          <div className="flex items-center justify-between"><div><h2 className="font-display text-base font-bold">Fleet availability</h2><p className="mt-1 text-xs text-muted-foreground">Live lorry assignments</p></div><Link to="/fleet" className="text-xs font-bold text-primary hover:underline">Manage</Link></div>
-          <div className="mt-5 space-y-3">{lorries.map((lorry) => {
-            const current = trips.find((trip) => trip.lorryId === lorry.id && trip.status === "In Transit");
-            const scheduled = trips.find((trip) => trip.lorryId === lorry.id && trip.status === "Pending");
-            return <div key={lorry.id} className="rounded-xl border p-3.5"><div className="flex items-start gap-3"><div className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Truck className="size-5" /></div><div className="min-w-0 flex-1"><div className="flex items-center justify-between gap-2"><p className="truncate text-sm font-bold">{lorry.registration}</p><span className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground"><span className={`size-1.5 rounded-full ${current ? "bg-primary" : scheduled ? "bg-warning" : "bg-success"}`} />{current ? "ON TRIP" : scheduled ? "SCHEDULED" : "AVAILABLE"}</span></div><p className="mt-1 truncate text-xs text-muted-foreground">{current ? current.deliveryCompany : lorry.driver.name}</p></div></div></div>;
-          })}</div>
-          <div className="mt-5 flex items-center justify-between rounded-xl bg-secondary px-4 py-3"><div><p className="text-xs text-muted-foreground">Fleet utilisation</p><p className="mt-0.5 text-sm font-bold text-secondary-foreground">{activeTrips.length} of 3 on the road</p></div><span className="font-display text-xl font-bold text-primary">{Math.round((activeTrips.length / 3) * 100)}%</span></div>
-        </article>
+        </div>
       </section>
 
-      <section className="card-surface mt-6 overflow-hidden">
-        <div className="flex items-center justify-between border-b px-5 py-4 sm:px-6"><div><h2 className="font-display text-base font-bold">Current trips</h2><p className="mt-1 text-xs text-muted-foreground">Update delivery progress as it happens</p></div><Link to="/trips" className="flex items-center gap-1 text-xs font-bold text-primary hover:underline">View all <ArrowRight className="size-3.5" /></Link></div>
-        <div className="hidden overflow-x-auto md:block"><table className="w-full min-w-[850px] text-left"><thead><tr className="border-b bg-muted/40 text-[11px] uppercase tracking-wider text-muted-foreground"><th className="px-6 py-3">Trip</th><th className="px-4 py-3">Destination</th><th className="px-4 py-3">Lorry & driver</th><th className="px-4 py-3">Schedule</th><th className="px-4 py-3">Update status</th><th className="px-6 py-3"></th></tr></thead><tbody className="divide-y">{currentTrips.map((trip) => {
-          const lorry = getLorry(trip, lorries);
-          return <tr key={trip.id}><td className="px-6 py-4"><p className="text-xs font-bold text-primary">{trip.tripNumber}</p><p className="mt-1 text-sm font-semibold">{trip.chemical}</p></td><td className="max-w-[190px] px-4 py-4"><p className="truncate text-sm">{trip.deliveryCompany}</p><p className="mt-1 text-xs text-muted-foreground">{trip.quantity.toLocaleString("en-IN")} {trip.unit}</p></td><td className="px-4 py-4"><p className="text-sm font-medium">{lorry?.registration}</p><p className="mt-1 text-xs text-muted-foreground">{lorry?.driver.name}</p></td><td className="whitespace-nowrap px-4 py-4 text-sm">{formatDate(trip.date)}</td><td className="px-4 py-4"><div className="flex items-center gap-2"><TripStatusBadge status={trip.status} /><select aria-label={`Update ${trip.tripNumber} status`} className="h-8 rounded-lg border bg-card px-2 text-xs font-semibold outline-none focus:border-primary" value={trip.status} onChange={(event) => changeStatus(trip.id, trip.tripNumber, event.target.value as TripStatus)}><option>Pending</option><option>In Transit</option><option>Delivered</option></select></div></td><td className="px-6 py-4 text-right"><button onClick={() => openTrip(trip)} className="text-xs font-bold text-primary hover:underline">Details</button></td></tr>;
-        })}</tbody></table></div>
-        <div className="divide-y md:hidden">{currentTrips.map((trip) => <div key={trip.id} className="p-4"><div className="flex items-center justify-between"><span className="text-xs font-bold text-primary">{trip.tripNumber}</span><TripStatusBadge status={trip.status} /></div><p className="mt-2 text-sm font-bold">{trip.chemical}</p><p className="mt-1 text-xs text-muted-foreground">To {trip.deliveryCompany} • {formatDate(trip.date)}</p><select aria-label={`Update ${trip.tripNumber} status`} className="field-select mt-3" value={trip.status} onChange={(event) => changeStatus(trip.id, trip.tripNumber, event.target.value as TripStatus)}><option>Pending</option><option>In Transit</option><option>Delivered</option></select><button onClick={() => openTrip(trip)} className="mt-3 flex items-center gap-1 text-xs font-bold text-primary">View trip details <ArrowRight className="size-3.5" /></button></div>)}</div>
-        {currentTrips.length === 0 ? <div className="p-10 text-center text-sm text-muted-foreground"><Clock3 className="mx-auto mb-3 size-6 text-primary" />No pending or active trips. Your fleet is ready for a new assignment.</div> : null}
+      {/* 2. Chemical Transportation Trust Banner */}
+      <section className="border-b bg-white">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {[
+            {
+              value: "3 Specialized Lorries",
+              label: "SS-316L, Rubber-Lined & Drum Carriers",
+            },
+            {
+              value: `Since ${company.establishedYear}`,
+              label: "Trusted Industrial Chemical Haulage",
+            },
+            {
+              value: "100% Direct Transit",
+              label: "Loading Company to Delivery Company",
+            },
+            {
+              value: "24/7 Hazmat Support",
+              label: `Control Desk: ${company.emergencyPhone}`,
+            },
+          ].map((stat) => (
+            <div key={stat.value} className="flex items-start gap-3.5">
+              <div className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                <CheckCircle2 className="size-5" />
+              </div>
+              <div>
+                <p className="font-display text-base font-bold text-foreground">{stat.value}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{stat.label}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Company Introduction Section */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          <div className="overflow-hidden rounded-3xl border bg-white shadow-lg">
+            <img
+              src="/images/chemical-plant-loading.jpg"
+              alt="Chemical tanker lorry being inspected at an industrial loading terminal"
+              className="aspect-[16/10] w-full object-cover"
+            />
+          </div>
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              About {company.name}
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+              Precision Chemical Logistics Built Around Safety &amp; Punctuality
+            </h2>
+            <p className="mt-4 text-base leading-7 text-muted-foreground">
+              Established in {company.establishedYear} by {company.directorName}, {company.name}{" "}
+              bridges chemical manufacturers and industrial consumers across major South Indian
+              manufacturing corridors. We operate our own 3 dedicated lorries so every shipment is
+              handled with strict accountability, sealed valves, and zero third-party delays.
+            </p>
+
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {[
+                "PESO & Hazmat compliant tankers",
+                "Company-to-company direct routing",
+                "Dedicated experienced tanker drivers",
+                "Transparent fixed-rate trip billing",
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="flex items-center gap-2.5 rounded-xl border bg-white px-3.5 py-3 text-xs font-bold text-foreground shadow-2xs"
+                >
+                  <CheckCircle2 className="size-4 shrink-0 text-primary" />
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/about"
+                className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#0B1D3A] px-5 text-sm font-bold text-white transition-colors hover:bg-primary"
+              >
+                <span>Read About Us</span>
+                <ArrowRight className="size-4" />
+              </Link>
+              <Link
+                to="/how-it-works"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border bg-white px-5 text-sm font-bold text-foreground transition-colors hover:bg-secondary hover:text-primary"
+              >
+                <span>See How It Works</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Core Services Cards */}
+      <section className="border-y bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+                Our Services
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground">
+                End-to-End Chemical &amp; Industrial Transport
+              </h2>
+            </div>
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
+            >
+              <span>View All Services</span>
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                icon: FlaskConical,
+                title: "Industrial Acid & Alkali Tankers",
+                description:
+                  "Dedicated SS-316L and rubber-lined tankers for Sulphuric Acid, Hydrochloric Acid, Caustic Soda Lye, and Phosphoric Acid.",
+              },
+              {
+                icon: Droplets,
+                title: "Solvents & Specialty Chemicals",
+                description:
+                  "Purity-controlled transport for Hydrogen Peroxide, Methanol, Sodium Hypochlorite, and Linear Alkyl Benzene.",
+              },
+              {
+                icon: Building2,
+                title: "Company-to-Company Delivery",
+                description:
+                  "Direct factory-gate loading to receiving plant unloading with sealed manways, MSDS documentation, and fixed trip pricing.",
+              },
+            ].map((service) => (
+              <article key={service.title} className="stat-card flex flex-col justify-between p-6">
+                <div>
+                  <div className="grid size-12 place-items-center rounded-2xl bg-primary text-white shadow-sm">
+                    <service.icon className="size-6" />
+                  </div>
+                  <h3 className="mt-5 font-display text-lg font-bold text-foreground">
+                    {service.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-6 text-muted-foreground">
+                    {service.description}
+                  </p>
+                </div>
+                <Link
+                  to="/services"
+                  className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
+                >
+                  <span>Service details</span>
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Our 3-Lorry Fleet Gallery Preview */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Our Fleet</p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground">
+              3 Dedicated Chemical Transport Lorries
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Maintained to strict chemical-grade inspection schedules and operated by certified
+              drivers.
+            </p>
+          </div>
+          <Link
+            to="/fleet"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border bg-white px-4 text-sm font-bold text-foreground shadow-2xs transition-colors hover:bg-secondary hover:text-primary"
+          >
+            <span>Inspect Full Fleet</span>
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {lorries.map((lorry, index) => {
+            const { status } = getLorryAvailability(lorry.id, trips);
+            return (
+              <article
+                key={lorry.id}
+                className="card-surface group overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-xl"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                  <img
+                    src={lorry.image ?? "/images/lorry-tata-tanker.jpg"}
+                    alt={`${lorry.model} ${lorry.registration}`}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute left-3.5 top-3.5 rounded-full bg-[#0B1D3A]/85 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
+                    Lorry 0{index + 1}
+                  </span>
+                  <span
+                    className={`status-badge absolute right-3.5 top-3.5 shadow-sm ${
+                      status === "On Trip"
+                        ? "status-transit"
+                        : status === "Scheduled"
+                          ? "status-pending"
+                          : "status-delivered"
+                    }`}
+                  >
+                    {status}
+                  </span>
+                </div>
+
+                <div className="p-6">
+                  <p className="text-xs font-bold text-primary">{lorry.registration}</p>
+                  <h3 className="mt-1 font-display text-lg font-bold text-foreground">
+                    {lorry.model}
+                  </h3>
+                  <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                    {lorry.capacity} • {lorry.tankType}
+                  </p>
+                  <p className="mt-3 text-xs leading-5 text-slate-600">{lorry.chemicalGrade}</p>
+
+                  <div className="mt-5 flex items-center justify-between border-t pt-4">
+                    <span className="text-xs text-muted-foreground">
+                      Driver: <strong className="text-foreground">{lorry.driver.name}</strong>
+                    </span>
+                    <Link
+                      to="/trip-enquiry"
+                      className="text-xs font-bold text-primary hover:underline"
+                    >
+                      Book Lorry →
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. How It Works (Loading -> Lorry -> Delivery) */}
+      <section className="border-t bg-slate-100/70 py-16 lg:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              How It Works
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground">
+              Simple 3-Step Chemical Delivery Process
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                step: "01",
+                icon: Factory,
+                title: "Loading Company",
+                text: "Tanker arrives at the sender chemical plant for compatibility checks, valve sealing, and MSDS verification.",
+              },
+              {
+                step: "02",
+                icon: Truck,
+                title: "Lorry Transportation",
+                text: "Our dedicated hazmat-trained driver transports the sealed cargo directly along approved highway corridors.",
+              },
+              {
+                step: "03",
+                icon: Building2,
+                title: "Delivery Company",
+                text: "Safe pressure/valve unloading at the receiving factory, signed delivery confirmation, and fixed-rate invoicing.",
+              },
+            ].map((item) => (
+              <div key={item.step} className="card-surface relative p-6 sm:p-7">
+                <div className="flex items-center justify-between">
+                  <div className="grid size-12 place-items-center rounded-2xl bg-secondary text-primary">
+                    <item.icon className="size-6" />
+                  </div>
+                  <span className="font-display text-3xl font-extrabold text-slate-200">
+                    {item.step}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-lg font-bold text-foreground">
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Bottom Corporate CTA Banner */}
+      <section className="hero-surface py-14 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+          <div>
+            <h2 className="font-display text-2xl font-extrabold sm:text-3xl">
+              Ready to Schedule Your Next Chemical Shipment?
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm text-blue-100 sm:text-base">
+              Submit a Trip Enquiry online or speak directly with our Ranipet &amp; Chennai dispatch
+              team for fixed-rate tanker availability.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/trip-enquiry"
+              className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-6 text-sm font-extrabold text-primary-dark shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-blue-50"
+            >
+              <span>Submit Trip Enquiry</span>
+              <ArrowRight className="size-4" />
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex h-12 items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 text-sm font-bold text-white transition-colors hover:bg-white/20"
+            >
+              <PhoneCall className="size-4" />
+              <span>Contact Us</span>
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

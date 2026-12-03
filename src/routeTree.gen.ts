@@ -10,9 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as CompanyRouteImport } from './routes/company'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DriversRouteImport } from './routes/drivers'
+import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as FleetRouteImport } from './routes/fleet'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PaymentsRouteImport } from './routes/payments'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as TripEnquiryRouteImport } from './routes/trip-enquiry'
 import { Route as TripsRouteImport } from './routes/trips'
 
 const IndexRoute = IndexRouteImport.update({
@@ -20,9 +30,49 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompanyRoute = CompanyRouteImport.update({
+  id: '/company',
+  path: '/company',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DriversRoute = DriversRouteImport.update({
+  id: '/drivers',
+  path: '/drivers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpensesRoute = ExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FleetRoute = FleetRouteImport.update({
   id: '/fleet',
   path: '/fleet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PaymentsRoute = PaymentsRouteImport.update({
@@ -35,6 +85,16 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripEnquiryRoute = TripEnquiryRouteImport.update({
+  id: '/trip-enquiry',
+  path: '/trip-enquiry',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TripsRoute = TripsRouteImport.update({
   id: '/trips',
   path: '/trips',
@@ -43,39 +103,125 @@ const TripsRoute = TripsRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/company': typeof CompanyRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/drivers': typeof DriversRoute
+  '/expenses': typeof ExpensesRoute
   '/fleet': typeof FleetRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/payments': typeof PaymentsRoute
   '/reports': typeof ReportsRoute
+  '/services': typeof ServicesRoute
+  '/trip-enquiry': typeof TripEnquiryRoute
   '/trips': typeof TripsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/company': typeof CompanyRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/drivers': typeof DriversRoute
+  '/expenses': typeof ExpensesRoute
   '/fleet': typeof FleetRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/payments': typeof PaymentsRoute
   '/reports': typeof ReportsRoute
+  '/services': typeof ServicesRoute
+  '/trip-enquiry': typeof TripEnquiryRoute
   '/trips': typeof TripsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/company': typeof CompanyRoute
+  '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
+  '/drivers': typeof DriversRoute
+  '/expenses': typeof ExpensesRoute
   '/fleet': typeof FleetRoute
+  '/how-it-works': typeof HowItWorksRoute
+  '/login': typeof LoginRoute
   '/payments': typeof PaymentsRoute
   '/reports': typeof ReportsRoute
+  '/services': typeof ServicesRoute
+  '/trip-enquiry': typeof TripEnquiryRoute
   '/trips': typeof TripsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/fleet' | '/payments' | '/reports' | '/trips'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/company'
+    | '/contact'
+    | '/dashboard'
+    | '/drivers'
+    | '/expenses'
+    | '/fleet'
+    | '/how-it-works'
+    | '/login'
+    | '/payments'
+    | '/reports'
+    | '/services'
+    | '/trip-enquiry'
+    | '/trips'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/fleet' | '/payments' | '/reports' | '/trips'
-  id: '__root__' | '/' | '/fleet' | '/payments' | '/reports' | '/trips'
+  to:
+    | '/'
+    | '/about'
+    | '/company'
+    | '/contact'
+    | '/dashboard'
+    | '/drivers'
+    | '/expenses'
+    | '/fleet'
+    | '/how-it-works'
+    | '/login'
+    | '/payments'
+    | '/reports'
+    | '/services'
+    | '/trip-enquiry'
+    | '/trips'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/company'
+    | '/contact'
+    | '/dashboard'
+    | '/drivers'
+    | '/expenses'
+    | '/fleet'
+    | '/how-it-works'
+    | '/login'
+    | '/payments'
+    | '/reports'
+    | '/services'
+    | '/trip-enquiry'
+    | '/trips'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  CompanyRoute: typeof CompanyRoute
+  ContactRoute: typeof ContactRoute
+  DashboardRoute: typeof DashboardRoute
+  DriversRoute: typeof DriversRoute
+  ExpensesRoute: typeof ExpensesRoute
   FleetRoute: typeof FleetRoute
+  HowItWorksRoute: typeof HowItWorksRoute
+  LoginRoute: typeof LoginRoute
   PaymentsRoute: typeof PaymentsRoute
   ReportsRoute: typeof ReportsRoute
+  ServicesRoute: typeof ServicesRoute
+  TripEnquiryRoute: typeof TripEnquiryRoute
   TripsRoute: typeof TripsRoute
 }
 
@@ -88,11 +234,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/company': {
+      id: '/company'
+      path: '/company'
+      fullPath: '/company'
+      preLoaderRoute: typeof CompanyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drivers': {
+      id: '/drivers'
+      path: '/drivers'
+      fullPath: '/drivers'
+      preLoaderRoute: typeof DriversRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expenses': {
+      id: '/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/fleet': {
       id: '/fleet'
       path: '/fleet'
       fullPath: '/fleet'
       preLoaderRoute: typeof FleetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/payments': {
@@ -109,6 +311,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trip-enquiry': {
+      id: '/trip-enquiry'
+      path: '/trip-enquiry'
+      fullPath: '/trip-enquiry'
+      preLoaderRoute: typeof TripEnquiryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trips': {
       id: '/trips'
       path: '/trips'
@@ -121,9 +337,19 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  CompanyRoute: CompanyRoute,
+  ContactRoute: ContactRoute,
+  DashboardRoute: DashboardRoute,
+  DriversRoute: DriversRoute,
+  ExpensesRoute: ExpensesRoute,
   FleetRoute: FleetRoute,
+  HowItWorksRoute: HowItWorksRoute,
+  LoginRoute: LoginRoute,
   PaymentsRoute: PaymentsRoute,
   ReportsRoute: ReportsRoute,
+  ServicesRoute: ServicesRoute,
+  TripEnquiryRoute: TripEnquiryRoute,
   TripsRoute: TripsRoute,
 }
 export const routeTree = rootRouteImport
