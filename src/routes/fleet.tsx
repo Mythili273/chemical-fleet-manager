@@ -2,7 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, CheckCircle2, Phone, ShieldCheck, Truck } from "lucide-react";
 
 import { useTransport } from "@/components/transport-provider";
-import { getLorryAvailability } from "@/lib/transport";
+import {
+  getLorryAvailability,
+  handleLocalImageError,
+  normalizeLocalImagePath,
+} from "@/lib/transport";
 
 export const Route = createFileRoute("/fleet")({
   head: () => ({
@@ -50,8 +54,11 @@ function OurFleetPage() {
                 <div className="grid lg:grid-cols-[1.05fr_1.15fr]">
                   <div className="relative min-h-[260px] bg-slate-100 lg:min-h-[340px]">
                     <img
-                      src={lorry.image ?? "/images/lorry-tata-tanker.jpg"}
+                      src={normalizeLocalImagePath(lorry.image, "/images/lorry-tata-tanker.jpg")}
                       alt={`${lorry.model} chemical lorry ${lorry.registration}`}
+                      onError={(e) =>
+                        handleLocalImageError(e.currentTarget, "/images/lorry-tata-tanker.jpg")
+                      }
                       className="h-full w-full object-cover"
                     />
                     <span className="absolute left-4 top-4 rounded-full bg-[#0B1D3A]/90 px-3.5 py-1.5 text-xs font-bold text-white">
@@ -128,7 +135,7 @@ function OurFleetPage() {
                       </div>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+                    <div className="mt-6 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                       <p className="text-xs text-muted-foreground">
                         {currentTrip
                           ? `Currently transporting ${currentTrip.chemical} to ${currentTrip.deliveryCompany}`
@@ -138,7 +145,7 @@ function OurFleetPage() {
                       </p>
                       <Link
                         to="/trip-enquiry"
-                        className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-white transition-colors hover:bg-primary-dark"
+                        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-xs font-bold text-white transition-colors hover:bg-primary-dark sm:w-auto"
                       >
                         <span>Enquire for This Lorry</span>
                         <ArrowRight className="size-3.5" />
@@ -164,7 +171,24 @@ function OurFleetPage() {
               Staff: Manage Driver Details →
             </Link>
           </div>
-          <div className="overflow-x-auto">
+          <div className="divide-y md:hidden">
+            {lorries.map((lorry) => {
+              const { status } = getLorryAvailability(lorry.id, trips);
+              return (
+                <div key={`mob-${lorry.id}`} className="space-y-1.5 p-4 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-primary">{lorry.registration}</span>
+                    <span className="font-bold text-foreground">{status}</span>
+                  </div>
+                  <p className="font-semibold text-foreground">
+                    {lorry.model} • {lorry.capacity}
+                  </p>
+                  <p className="text-muted-foreground">{lorry.tankType}</p>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b bg-muted/40 text-xs font-bold uppercase tracking-wider text-muted-foreground">

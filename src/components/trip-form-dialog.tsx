@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useTransport } from "@/components/transport-provider";
+import { hasDuplicateTrip } from "@/lib/admin";
 import { formatMoney, type PaymentStatus, type Trip, type TripStatus } from "@/lib/transport";
 
 interface TripFormDialogProps {
@@ -41,7 +42,7 @@ const emptyForm = {
 };
 
 export function TripFormDialog({ open, onOpenChange, trip }: TripFormDialogProps) {
-  const { lorries, addTrip, updateTrip } = useTransport();
+  const { trips, lorries, addTrip, updateTrip } = useTransport();
   const [form, setForm] = useState(emptyForm);
 
   useEffect(() => {
@@ -111,6 +112,13 @@ export function TripFormDialog({ open, onOpenChange, trip }: TripFormDialogProps
       maintenance: Number(form.maintenance || 0),
       other: Number(form.other || 0),
     };
+    if (hasDuplicateTrip(trips, values, trip?.id)) {
+      toast.error("Duplicate shipment detected", {
+        description:
+          "A shipment with the same chemical, route, vehicle, quantity, and date already exists.",
+      });
+      return;
+    }
     if (trip) {
       updateTrip(trip.id, values);
       toast.success(`${trip.tripNumber} updated`, {

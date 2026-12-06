@@ -1,6 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+  ShieldAlert,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useTransport } from "@/components/transport-provider";
@@ -22,8 +32,10 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
-  const { company } = useTransport();
+  const { company, addContactMessage } = useTransport();
   const [submitted, setSubmitted] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState("");
+  const [error, setError] = useState("");
   const [form, setForm] = useState({
     name: "",
     companyName: "",
@@ -35,9 +47,57 @@ function ContactPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+
+    const cleanName = form.name.trim();
+    const cleanPhone = form.phone.trim();
+    const cleanEmail = form.email.trim();
+    const cleanSubject = form.subject.trim();
+    const cleanMessage = form.message.trim();
+
+    if (cleanName.length < 2) {
+      const msg = "Please enter your full name.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (cleanPhone.replace(/\D/g, "").length < 10) {
+      const msg = "Please enter a valid 10-digit phone number.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      const msg = "Please enter a valid email address.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!cleanSubject) {
+      const msg = "Please enter a subject for your message.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (cleanMessage.length < 10) {
+      const msg = "Please enter a message of at least 10 characters.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    const saved = addContactMessage({
+      name: cleanName,
+      companyName: form.companyName.trim(),
+      phone: cleanPhone,
+      email: cleanEmail,
+      subject: cleanSubject,
+      message: cleanMessage,
+    });
+    setSubmittedRef(saved.reference);
     setSubmitted(true);
-    toast.success("Message received", {
-      description: `Thank you, ${form.name}. Our team will get back to you shortly.`,
+    toast.success(`Message ${saved.reference} received`, {
+      description: `Thank you, ${cleanName}. Our team will get back to you shortly.`,
     });
   }
 
@@ -85,17 +145,17 @@ function ContactPage() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
+                <div className="flex min-w-0 items-start gap-3.5">
                   <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
                     <Mail className="size-5" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                       Email
                     </p>
                     <a
                       href={`mailto:${company.email}`}
-                      className="mt-0.5 block font-bold text-foreground hover:text-primary"
+                      className="mt-0.5 block break-all font-bold text-foreground hover:text-primary"
                     >
                       {company.email}
                     </a>
@@ -140,6 +200,24 @@ function ContactPage() {
                 Immediate coordination for active chemical tankers, route emergencies, and plant
                 gate clearance.
               </p>
+              <div className="mt-4 flex flex-col gap-2.5 border-t border-white/15 pt-4 sm:flex-row sm:flex-wrap">
+                <a
+                  href="https://wa.me/917339365686?text=Hello!%20I%20am%20interested%20in%20your%20transport%20services."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-3.5 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 sm:w-auto"
+                >
+                  <MessageCircle className="size-3.5" />
+                  <span>WhatsApp Dispatch</span>
+                </a>
+                <a
+                  href={`tel:${company.phone.replace(/\s/g, "")}`}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-white/20 sm:w-auto"
+                >
+                  <Phone className="size-3.5" />
+                  <span>{company.phone}</span>
+                </a>
+              </div>
             </article>
           </div>
 
@@ -151,6 +229,11 @@ function ContactPage() {
                   <CheckCircle2 className="size-7" />
                 </div>
                 <h2 className="mt-4 font-display text-xl font-bold">Thank You for Contacting Us</h2>
+                {submittedRef ? (
+                  <p className="mt-1 text-xs font-bold uppercase tracking-wider text-primary">
+                    Reference: {submittedRef}
+                  </p>
+                ) : null}
                 <p className="mt-2 max-w-md text-sm text-muted-foreground">
                   We have received your message regarding{" "}
                   <strong>{form.subject || "your enquiry"}</strong>. Our coordinator will reply to{" "}
@@ -174,7 +257,7 @@ function ContactPage() {
                 </Button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                 <div>
                   <h2 className="font-display text-xl font-bold text-foreground">
                     Send Us a Message
@@ -184,6 +267,16 @@ function ContactPage() {
                     Write to us below.
                   </p>
                 </div>
+
+                {error ? (
+                  <div
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
+                  >
+                    <AlertTriangle className="size-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                ) : null}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -265,7 +358,7 @@ function ContactPage() {
                   />
                 </div>
 
-                <Button type="submit" size="lg">
+                <Button type="submit" size="lg" className="w-full sm:w-auto">
                   <Send className="size-4" />
                   <span>Send Message</span>
                 </Button>

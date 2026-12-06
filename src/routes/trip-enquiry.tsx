@@ -1,6 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, FlaskConical, PhoneCall, Send, ShieldCheck, Truck } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FlaskConical,
+  PhoneCall,
+  Send,
+  ShieldCheck,
+  Truck,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useTransport } from "@/components/transport-provider";
@@ -41,17 +49,65 @@ const initialForm = {
 function TripEnquiryPage() {
   const { lorries, company, addEnquiry, enquiries } = useTransport();
   const [form, setForm] = useState(initialForm);
+  const [error, setError] = useState("");
   const [submittedEnquiry, setSubmittedEnquiry] = useState<TripEnquiry | null>(null);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
+
+    const qty = Number(form.quantity);
+    if (
+      !form.loadingCompany.trim() ||
+      !form.loadingLocation.trim() ||
+      !form.deliveryCompany.trim() ||
+      !form.deliveryLocation.trim() ||
+      !form.chemical.trim()
+    ) {
+      const msg =
+        "Please complete loading company, delivery company, locations, and chemical name.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!Number.isFinite(qty) || qty <= 0) {
+      const msg = "Please enter a valid cargo quantity greater than 0.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!form.preferredDate) {
+      const msg = "Please select a preferred loading date.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (form.contactName.trim().length < 2) {
+      const msg = "Please enter the contact person's full name.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (form.phone.replace(/\D/g, "").length < 10) {
+      const msg = "Please enter a valid 10-digit phone number.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      const msg = "Please enter a valid work email address.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+
     const created = addEnquiry({
       loadingCompany: form.loadingCompany.trim(),
       loadingLocation: form.loadingLocation.trim(),
       deliveryCompany: form.deliveryCompany.trim(),
       deliveryLocation: form.deliveryLocation.trim(),
       chemical: form.chemical.trim(),
-      quantity: Number(form.quantity),
+      quantity: qty,
       unit: form.unit,
       preferredLorryId: form.preferredLorryId,
       preferredDate: form.preferredDate,
@@ -126,7 +182,7 @@ function TripEnquiryPage() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                 <div>
                   <h2 className="font-display text-xl font-bold text-foreground">
                     Chemical Load &amp; Route Details
@@ -136,6 +192,16 @@ function TripEnquiryPage() {
                     fixed trip rate.
                   </p>
                 </div>
+
+                {error ? (
+                  <div
+                    role="alert"
+                    className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
+                  >
+                    <AlertTriangle className="size-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                ) : null}
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
@@ -201,7 +267,7 @@ function TripEnquiryPage() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-[1fr_110px] gap-3">
+                  <div className="grid grid-cols-[1fr_96px] gap-3 sm:grid-cols-[1fr_110px]">
                     <div>
                       <label htmlFor="enq-qty" className="form-label">
                         Quantity *
@@ -271,7 +337,7 @@ function TripEnquiryPage() {
                   <h3 className="font-display text-base font-bold text-foreground">
                     Your Contact Details
                   </h3>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                  <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <div>
                       <label htmlFor="enq-name" className="form-label">
                         Contact Name *
@@ -365,7 +431,12 @@ function TripEnquiryPage() {
                 <PhoneCall className="size-4" />
                 <span>Direct Dispatch Desk</span>
               </div>
-              <p className="mt-2 font-display text-xl font-extrabold">{company.phone}</p>
+              <a
+                href={`tel:${company.phone.replace(/\s/g, "")}`}
+                className="mt-2 inline-block font-display text-xl font-extrabold transition-colors hover:text-blue-200"
+              >
+                {company.phone}
+              </a>
               <p className="mt-1 text-xs text-slate-300">{company.workingHours}</p>
               <p className="mt-4 border-t border-white/15 pt-4 text-xs text-blue-200">
                 24/7 Emergency Line:{" "}

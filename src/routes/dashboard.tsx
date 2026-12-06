@@ -155,57 +155,64 @@ function DashboardPage() {
           </div>
 
           <div className="mt-6 h-[280px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthlySeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.24} />
-                    <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
-                <XAxis
-                  dataKey="label"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-                  dy={10}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
-                  tickFormatter={(value: number) => `₹${Math.round(value / 1000)}k`}
-                />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "12px",
-                    boxShadow: "var(--shadow-float)",
-                    fontSize: "12px",
-                  }}
-                  formatter={(value) => formatMoney(Number(value))}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="income"
-                  name="Income"
-                  stroke="var(--primary)"
-                  strokeWidth={2.5}
-                  fill="url(#incomeFill)"
-                  activeDot={{ r: 5 }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="profit"
-                  name="Profit"
-                  stroke="var(--chart-2)"
-                  strokeWidth={2}
-                  fill="transparent"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+            {monthlySeries.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 p-6 text-center text-sm text-muted-foreground">
+                No trip revenue recorded yet. Add a shipment to view monthly income and profit
+                trends.
+              </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={monthlySeries} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.24} />
+                      <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    dy={10}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+                    tickFormatter={(value: number) => `₹${Math.round(value / 1000)}k`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "12px",
+                      boxShadow: "var(--shadow-float)",
+                      fontSize: "12px",
+                    }}
+                    formatter={(value) => formatMoney(Number(value))}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="income"
+                    name="Income"
+                    stroke="var(--primary)"
+                    strokeWidth={2.5}
+                    fill="url(#incomeFill)"
+                    activeDot={{ r: 5 }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="profit"
+                    name="Profit"
+                    stroke="var(--chart-2)"
+                    strokeWidth={2}
+                    fill="transparent"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </div>
         </article>
 
