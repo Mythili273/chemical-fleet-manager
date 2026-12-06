@@ -96,9 +96,18 @@
   --sidebar-muted: oklch(0.73 0.022 252);
   --sidebar-accent: oklch(0.275 0.062 258);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --gradient-page: radial-gradient(circle at 90% 0%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 34rem);
+  --gradient-page: radial-gradient(
+    circle at 90% 0%,
+    color-mix(in oklab, var(--primary) 7%, transparent),
+    transparent 34rem
+  );
   --gradient-accent: linear-gradient(135deg, var(--primary-dark), var(--highlight));
-  --gradient-hero: linear-gradient(135deg, oklch(0.21 0.065 258) 0%, oklch(0.32 0.13 260) 55%, oklch(0.43 0.175 255) 100%);
+  --gradient-hero: linear-gradient(
+    135deg,
+    oklch(0.21 0.065 258) 0%,
+    oklch(0.32 0.13 260) 55%,
+    oklch(0.43 0.175 255) 100%
+  );
   --shadow-card: 0 1px 2px oklch(0.21 0.04 258 / 0.03), 0 8px 24px oklch(0.21 0.04 258 / 0.045);
   --shadow-float: 0 18px 42px oklch(0.24 0.08 258 / 0.13);
 }
@@ -110,6 +119,7 @@
   html {
     background: var(--color-background);
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
   body {
     background-color: var(--color-background);
@@ -117,6 +127,7 @@
     background-repeat: no-repeat;
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
   button,
@@ -146,7 +157,10 @@
   background: var(--color-card);
   padding: 1.25rem;
   box-shadow: var(--shadow-card);
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease;
   &:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-float);
@@ -188,7 +202,9 @@
   font-size: 0.875rem;
   color: var(--color-foreground);
   outline: none;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
   &:focus {
     border-color: var(--color-ring);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-ring) 14%, transparent);

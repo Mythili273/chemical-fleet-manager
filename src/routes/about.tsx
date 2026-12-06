@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Award, CheckCircle2, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, Award, CheckCircle2, Compass, ShieldCheck, Target, Truck } from "lucide-react";
 
 import { useTransport } from "@/components/transport-provider";
 
@@ -59,7 +59,7 @@ function AboutPage() {
               alkalis, peroxides, and packaged chemical drums safely on schedule.
             </p>
 
-            <div className="mt-7 grid grid-cols-3 gap-4">
+            <div className="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-4">
               <div className="card-surface p-4 text-center">
                 <p className="font-display text-2xl font-extrabold text-primary">
                   {company.establishedYear}
@@ -87,6 +87,69 @@ function AboutPage() {
               alt="Uniformed engineers inspecting chemical tanker valves at terminal"
               className="aspect-[16/10] w-full object-cover"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Mission, Vision & Business Objectives */}
+      <section className="border-t bg-slate-50/80 py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
+              Purpose &amp; Direction
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-foreground">
+              Mission, Vision &amp; Business Objectives
+            </h2>
+          </div>
+
+          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <article className="card-surface p-6 sm:p-7">
+              <div className="grid size-11 place-items-center rounded-xl bg-primary text-white">
+                <Target className="size-5" />
+              </div>
+              <h3 className="mt-4 font-display text-lg font-bold text-foreground">Our Mission</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                To deliver industrial acids, alkalis, solvents, and packaged chemical freight safely
+                from loading plant to receiving factory using company-owned tankers, certified
+                drivers, and transparent fixed-rate pricing.
+              </p>
+            </article>
+
+            <article className="card-surface p-6 sm:p-7">
+              <div className="grid size-11 place-items-center rounded-xl bg-[#0B1D3A] text-white">
+                <Compass className="size-5" />
+              </div>
+              <h3 className="mt-4 font-display text-lg font-bold text-foreground">Our Vision</h3>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                To be the most trusted B2B chemical transportation partner across South Indian
+                manufacturing corridors, recognized for zero-spill safety standards and on-schedule
+                company-to-company deliveries.
+              </p>
+            </article>
+
+            <article className="card-surface p-6 sm:p-7">
+              <div className="grid size-11 place-items-center rounded-xl bg-secondary text-primary">
+                <ShieldCheck className="size-5" />
+              </div>
+              <h3 className="mt-4 font-display text-lg font-bold text-foreground">
+                Business Objectives
+              </h3>
+              <ul className="mt-3 space-y-2 text-xs font-semibold text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>Maintain 100% PESO permit and TREM/MSDS compliance on every dispatch</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>Guarantee contamination-free dedicated barrel allocation per grade</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>Deliver signed Proof of Delivery (POD) and clear fixed-trip billing</span>
+                </li>
+              </ul>
+            </article>
           </div>
         </div>
       </section>
@@ -129,7 +192,7 @@ function AboutPage() {
                 Our 3-lorry fleet operates daily across Chennai, Ranipet, Hosur, Mettur, Salem,
                 Erode, Tiruppur, Karur, Cuddalore, and Tuticorin industrial clusters, serving:
               </p>
-              <div className="mt-5 grid grid-cols-2 gap-3 text-xs font-bold text-foreground">
+              <div className="mt-5 grid gap-2.5 text-xs font-bold text-foreground sm:grid-cols-2 sm:gap-3">
                 {[
                   "Agro-Chemical Plants",
                   "Textile Processing Mills",
@@ -168,7 +231,7 @@ function AboutPage() {
           </Link>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {lorries.map((lorry) => (
             <div key={lorry.id} className="card-surface overflow-hidden">
               <img
@@ -194,7 +257,7 @@ function AboutPage() {
         <div className="mt-10 flex justify-center">
           <Link
             to="/trip-enquiry"
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-[#0B1D3A] px-6 text-sm font-bold text-white hover:bg-primary"
+            className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0B1D3A] px-6 text-sm font-bold text-white hover:bg-primary sm:w-auto"
           >
             <span>Request a Transport Quote</span>
             <ArrowRight className="size-4" />

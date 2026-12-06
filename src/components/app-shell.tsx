@@ -77,10 +77,15 @@ export function AppShell() {
   const [selectedTrip, setSelectedTrip] = useState<Trip | null>(null);
 
   const isInternalRoute = INTERNAL_ROUTES.has(pathname);
+  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
 
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  if (isAdminRoute) {
+    return <Outlet />;
+  }
 
   function openAddTrip() {
     setSelectedTrip(null);
@@ -93,31 +98,31 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-background text-foreground">
       {/* Corporate Top Info Strip */}
-      <div className="no-print border-b border-white/10 bg-[#0B1D3A] text-xs text-slate-300">
+      <div className="no-print border-b border-white/10 bg-[#0B1D3A] text-[11px] text-slate-300 sm:text-xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="size-3.5 text-blue-400" />
-            <span>
-              PESO &amp; Hazmat Certified Chemical Carrier • Permit:{" "}
+          <div className="flex min-w-0 items-center gap-2">
+            <ShieldCheck className="size-3.5 shrink-0 text-blue-400" />
+            <span className="break-words">
+              PESO &amp; Hazmat Certified • Permit:{" "}
               <strong className="text-white">{company.hazmatPermit}</strong>
             </span>
           </div>
-          <div className="hidden items-center gap-5 sm:flex">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 sm:ml-auto sm:justify-end sm:gap-5">
             <a
               href={`tel:${company.phone.replace(/\s/g, "")}`}
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
+              className="flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white"
             >
-              <Phone className="size-3.5 text-blue-400" />
+              <Phone className="size-3.5 shrink-0 text-blue-400" />
               <span>{company.phone}</span>
             </a>
             <a
               href={`mailto:${company.email}`}
-              className="flex items-center gap-1.5 transition-colors hover:text-white"
+              className="flex min-w-0 items-center gap-1.5 transition-colors hover:text-white"
             >
-              <Mail className="size-3.5 text-blue-400" />
-              <span>{company.email}</span>
+              <Mail className="size-3.5 shrink-0 text-blue-400" />
+              <span className="break-all sm:break-normal">{company.email}</span>
             </a>
           </div>
         </div>
@@ -142,7 +147,7 @@ export function AppShell() {
 
           {/* Desktop Navigation Links */}
           <nav
-            className="hidden items-center gap-1 xl:gap-1.5 lg:flex"
+            className="hidden items-center gap-0.5 lg:flex xl:gap-1.5"
             aria-label="Primary navigation"
           >
             {websiteNavigation.map((item) => {
@@ -152,7 +157,7 @@ export function AppShell() {
                   key={item.url}
                   to={item.url}
                   className={cn(
-                    "whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold transition-colors",
+                    "whitespace-nowrap rounded-xl px-2 py-2 text-xs font-semibold transition-colors xl:px-3 xl:text-sm",
                     active
                       ? "bg-secondary text-primary"
                       : "text-slate-600 hover:bg-slate-100 hover:text-foreground",
@@ -273,7 +278,7 @@ export function AppShell() {
 
       {/* Corporate Dark Navy Footer */}
       <footer className="bg-[#0B1D3A] text-slate-300">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 pb-24 pt-12 sm:px-6 sm:pb-16 sm:pt-14 lg:px-8 lg:pb-14">
           <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
             {/* Company Info */}
             <div>
@@ -316,6 +321,22 @@ export function AppShell() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    to="/categories"
+                    className="text-slate-400 transition-colors hover:text-white"
+                  >
+                    Transport Categories
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/shipments"
+                    className="text-slate-400 transition-colors hover:text-white"
+                  >
+                    Shipment Tracking
+                  </Link>
+                </li>
               </ul>
             </div>
 
@@ -369,6 +390,14 @@ export function AppShell() {
                     Company Profile
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    to="/admin/login"
+                    className="font-semibold text-blue-300 transition-colors hover:text-white"
+                  >
+                    Admin Panel
+                  </Link>
+                </li>
               </ul>
             </div>
 
@@ -393,11 +422,11 @@ export function AppShell() {
                     {company.phone}
                   </a>
                 </li>
-                <li className="flex items-center gap-2.5">
+                <li className="flex min-w-0 items-center gap-2.5">
                   <Mail className="size-4 shrink-0 text-blue-400" />
                   <a
                     href={`mailto:${company.email}`}
-                    className="transition-colors hover:text-white"
+                    className="break-all transition-colors hover:text-white"
                   >
                     {company.email}
                   </a>

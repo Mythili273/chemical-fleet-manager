@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  DEFAULT_LORRY_IMAGE,
+  defaultCompanyDetails,
   getExpenseBreakdown,
   getLorryAvailability,
   getMonthlySeries,
+  normalizeCompanyDetails,
+  normalizeLocalImagePath,
   sampleTrips,
+  type Trip,
   tripExpenses,
   tripProfit,
 } from "./transport";
@@ -104,9 +109,69 @@ describe("transport calculations", () => {
     });
   });
 
-  it("derives lorry availability accurately from sample trips", () => {
-    expect(getLorryAvailability("lorry-1", sampleTrips).status).toBe("On Trip");
-    expect(getLorryAvailability("lorry-2", sampleTrips).status).toBe("On Trip");
-    expect(getLorryAvailability("lorry-3", sampleTrips).status).toBe("Scheduled");
+  it("has no seeded demo sample trips", () => {
+    expect(sampleTrips).toEqual([]);
+  });
+
+  it("derives lorry availability accurately from active and pending trips", () => {
+    const base: Trip = {
+      id: "trip-1",
+      tripNumber: "TR-100",
+      pickupCompany: "A",
+      deliveryCompany: "B",
+      chemical: "C",
+      quantity: 1000,
+      unit: "Litres",
+      date: "2026-12-04",
+      lorryId: "lorry-1",
+      status: "In Transit",
+      paymentStatus: "Pending",
+      payment: 50000,
+      diesel: 10000,
+      toll: 1500,
+      other: 500,
+    };
+    const trips: Trip[] = [
+      base,
+      { ...base, id: "trip-2", tripNumber: "TR-101", lorryId: "lorry-2", status: "In Transit" },
+      { ...base, id: "trip-3", tripNumber: "TR-102", lorryId: "lorry-3", status: "Pending" },
+    ];
+    expect(getLorryAvailability("lorry-1", trips).status).toBe("On Trip");
+    expect(getLorryAvailability("lorry-2", trips).status).toBe("On Trip");
+    expect(getLorryAvailability("lorry-3", trips).status).toBe("Scheduled");
+  });
+
+  it("normalizes legacy .png local asset paths to valid .jpg images", () => {
+    expect(normalizeLocalImagePath("/images/lorry-ashok-carrier.png")).toBe(
+      "/images/lorry-ashok-carrier.jpg",
+    );
+    expect(normalizeLocalImagePath("/images/lorry-tata-tanker.png")).toBe(
+      "/images/lorry-tata-tanker.jpg",
+    );
+    expect(normalizeLocalImagePath("/images/lorry-bharatbenz-tanker.png")).toBe(
+      "/images/lorry-bharatbenz-tanker.jpg",
+    );
+    expect(normalizeLocalImagePath("images/hero-chemical-tanker.png")).toBe(
+      "/images/hero-chemical-tanker.jpg",
+    );
+    expect(normalizeLocalImagePath("/images/chemical-plant-loading.png")).toBe(
+      "/images/chemical-plant-loading.jpg",
+    );
+    expect(normalizeLocalImagePath("")).toBe(DEFAULT_LORRY_IMAGE);
+    expect(normalizeLocalImagePath("/images/lorry-tata-tanker.jpg")).toBe(
+      "/images/lorry-tata-tanker.jpg",
+    );
+  });
+
+  it("uses updated company contact defaults and migrates legacy contact details", () => {
+    expect(defaultCompanyDetails.phone).toBe("+91 7339365686");
+    expect(defaultCompanyDetails.email).toBe("kumarkanagavalli@gmail.com");
+
+    const migrated = normalizeCompanyDetails({
+      phone: "+91 44 2815 6420",
+      email: "dispatch@chemlinelogistics.in",
+    });
+    expect(migrated.phone).toBe("+91 7339365686");
+    expect(migrated.email).toBe("kumarkanagavalli@gmail.com");
   });
 });

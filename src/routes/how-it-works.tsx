@@ -132,7 +132,7 @@ function HowItWorksPage() {
 
       {/* Detailed 3-Stage Breakdown */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-3">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {stages.map((stage) => (
             <article key={stage.step} className="card-surface flex flex-col justify-between p-7">
               <div>
@@ -205,19 +205,25 @@ function HowItWorksPage() {
               ))}
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 to="/trip-enquiry"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-white hover:bg-primary-dark"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-white hover:bg-primary-dark sm:w-auto"
               >
                 <span>Book a Chemical Trip</span>
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border bg-white px-5 text-sm font-bold text-foreground hover:bg-secondary hover:text-primary"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-white px-5 text-sm font-bold text-foreground hover:bg-secondary hover:text-primary sm:w-auto"
               >
                 <span>Talk to Dispatch</span>
+              </Link>
+              <Link
+                to="/shipments"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border bg-white px-5 text-sm font-bold text-primary hover:bg-secondary sm:w-auto"
+              >
+                <span>Track Shipment Status</span>
               </Link>
             </div>
           </div>

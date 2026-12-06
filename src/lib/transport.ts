@@ -1,5 +1,6 @@
 export type TripStatus = "Pending" | "In Transit" | "Delivered" | "Cancelled";
 export type PaymentStatus = "Pending" | "Received";
+export type EnquiryStatus = "New" | "Pending" | "Resolved";
 
 export interface Driver {
   name: string;
@@ -16,6 +17,7 @@ export interface Lorry {
   tankType?: string;
   chemicalGrade?: string;
   image?: string;
+  availabilityOverride?: "Auto" | "Maintenance" | "Inactive";
   driver: Driver;
 }
 
@@ -35,7 +37,63 @@ export interface TripEnquiry {
   phone: string;
   email: string;
   notes: string;
+  status?: EnquiryStatus;
   createdAt: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  reference: string;
+  name: string;
+  companyName: string;
+  phone: string;
+  email: string;
+  subject: string;
+  message: string;
+  status: EnquiryStatus;
+  createdAt: string;
+}
+
+export interface ServiceCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  handlingStandard: string;
+  active: boolean;
+}
+
+export type ServiceIconName = "FlaskConical" | "Droplets" | "Building2" | "PackageCheck" | "Truck";
+
+export interface ServiceOffering {
+  id: string;
+  categoryId: string;
+  tag: string;
+  title: string;
+  description: string;
+  rateLabel: string;
+  capacityRange: string;
+  image: string;
+  iconName: ServiceIconName;
+  points: string[];
+  active: boolean;
+  featured: boolean;
+}
+
+export interface WebsiteContent {
+  heroBadge: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroCtaText: string;
+  heroImage: string;
+  promoBannerTitle: string;
+  promoBannerSubtitle: string;
+  introEyebrow: string;
+  introTitle: string;
+  introDescription: string;
+  introImage: string;
+  servicesSectionTitle: string;
+  trustHighlights: { value: string; label: string }[];
 }
 
 export interface CompanyDetails {
@@ -90,9 +148,9 @@ export const defaultCompanyDetails: CompanyDetails = {
   hazmatPermit: "PESO-TN-CHM-2026-084",
   address: "Plot 42, SIPCOT Industrial Corridor, Ranipet",
   city: "Chennai & Ranipet, Tamil Nadu 632403",
-  phone: "+91 44 2815 6420",
+  phone: "+91 7339365686",
   emergencyPhone: "+91 98430 11200",
-  email: "dispatch@chemlinelogistics.in",
+  email: "kumarkanagavalli@gmail.com",
   workingHours: "Mon – Sat, 06:00 AM – 10:00 PM (24/7 Live Dispatch)",
   establishedYear: "2016",
   directorName: "Arjun Kumar",
@@ -146,344 +204,161 @@ export const lorries: Lorry[] = [
   },
 ];
 
-export const sampleTrips: Trip[] = [
+export const sampleTrips: Trip[] = [];
+
+export const defaultServiceCategories: ServiceCategory[] = [
   {
-    id: "trip-1048",
-    tripNumber: "TR-1048",
-    pickupCompany: "Shree Chem Industries",
-    pickupLocation: "Manali Petrochem Zone, Chennai",
-    deliveryCompany: "Apex Agro Solutions",
-    deliveryLocation: "SIPCOT Industrial Estate, Hosur",
-    chemical: "Caustic Soda Lye",
-    quantity: 12000,
-    unit: "Litres",
-    date: "2026-12-02",
-    lorryId: "lorry-1",
-    status: "In Transit",
-    payment: 48000,
-    paymentStatus: "Pending",
-    diesel: 10500,
-    toll: 1400,
-    driverSalary: 2800,
-    maintenance: 1100,
-    other: 600,
+    id: "cat-bulk-liquid",
+    name: "Bulk Liquid Tankers",
+    slug: "bulk-liquid-tankers",
+    description:
+      "SS-316L and rubber-lined tanker transport for industrial acids, corrosives, and bulk liquids.",
+    handlingStandard: "PESO & Hazmat Class 8",
+    active: true,
   },
   {
-    id: "trip-1047",
-    tripNumber: "TR-1047",
-    pickupCompany: "Southern PetroChem",
-    pickupLocation: "Tuticorin Port Terminal",
-    deliveryCompany: "Nova Textile Mills",
-    deliveryLocation: "Perundurai Textile Park, Erode",
-    chemical: "Hydrogen Peroxide",
-    quantity: 9500,
-    unit: "Litres",
-    date: "2026-12-01",
-    lorryId: "lorry-2",
-    status: "In Transit",
-    payment: 42500,
-    paymentStatus: "Pending",
-    diesel: 9200,
-    toll: 1150,
-    driverSalary: 2500,
-    maintenance: 950,
-    other: 450,
+    id: "cat-specialty-liquids",
+    name: "Specialty Liquids",
+    slug: "specialty-liquids",
+    description:
+      "Contamination-free dedicated haulage for alkalis, peroxides, and high-purity industrial solvents.",
+    handlingStandard: "Purity-Wash Certified",
+    active: true,
   },
   {
-    id: "trip-1046",
-    tripNumber: "TR-1046",
-    pickupCompany: "Shree Chem Industries",
-    pickupLocation: "Manali Petrochem Zone, Chennai",
-    deliveryCompany: "Orbit Papers Ltd.",
-    deliveryLocation: "Pugalur Paper Corridor, Karur",
-    chemical: "Sodium Hypochlorite",
-    quantity: 8000,
-    unit: "Litres",
-    date: "2026-12-03",
-    lorryId: "lorry-3",
-    status: "Pending",
-    payment: 36500,
-    paymentStatus: "Pending",
-    diesel: 7800,
-    toll: 900,
-    driverSalary: 2200,
-    maintenance: 750,
-    other: 300,
+    id: "cat-b2b-direct",
+    name: "Direct B2B Transit",
+    slug: "direct-b2b-transit",
+    description:
+      "Gate-to-gate point-to-point industrial delivery from loading plant directly to receiving factory.",
+    handlingStandard: "Sealed Manway & POD",
+    active: true,
   },
   {
-    id: "trip-1045",
-    tripNumber: "TR-1045",
-    pickupCompany: "Kaveri Chemicals",
-    pickupLocation: "Mettur Chemical Hub, Salem",
-    deliveryCompany: "Zenith Detergents",
-    deliveryLocation: "Ambattur Industrial Estate, Chennai",
-    chemical: "Sulphuric Acid",
-    quantity: 6000,
-    unit: "Kg",
-    date: "2026-12-05",
-    lorryId: "lorry-1",
-    status: "Pending",
-    payment: 39000,
-    paymentStatus: "Pending",
-    diesel: 8500,
-    toll: 1000,
-    driverSalary: 2400,
-    maintenance: 800,
-    other: 350,
-  },
-  {
-    id: "trip-1044",
-    tripNumber: "TR-1044",
-    pickupCompany: "Southern PetroChem",
-    pickupLocation: "Ennore Chemical Terminal, Chennai",
-    deliveryCompany: "Apex Agro Solutions",
-    deliveryLocation: "SIPCOT Industrial Estate, Hosur",
-    chemical: "Methanol",
-    quantity: 14000,
-    unit: "Litres",
-    date: "2026-12-01",
-    lorryId: "lorry-3",
-    status: "Delivered",
-    payment: 51000,
-    paymentStatus: "Received",
-    diesel: 11200,
-    toll: 1550,
-    driverSalary: 3000,
-    maintenance: 1200,
-    other: 700,
-  },
-  {
-    id: "trip-1043",
-    tripNumber: "TR-1043",
-    pickupCompany: "Shree Chem Industries",
-    pickupLocation: "Manali Petrochem Zone, Chennai",
-    deliveryCompany: "Nova Textile Mills",
-    deliveryLocation: "Tiruppur Process Cluster",
-    chemical: "Caustic Soda Flakes",
-    quantity: 10000,
-    unit: "Kg",
-    date: "2026-11-28",
-    lorryId: "lorry-1",
-    status: "Delivered",
-    payment: 46500,
-    paymentStatus: "Received",
-    diesel: 10100,
-    toll: 1350,
-    driverSalary: 2700,
-    maintenance: 1050,
-    other: 550,
-  },
-  {
-    id: "trip-1042",
-    tripNumber: "TR-1042",
-    pickupCompany: "Kaveri Chemicals",
-    pickupLocation: "Mettur Chemical Hub, Salem",
-    deliveryCompany: "Orbit Papers Ltd.",
-    deliveryLocation: "Pugalur Paper Corridor, Karur",
-    chemical: "Hydrochloric Acid",
-    quantity: 11000,
-    unit: "Litres",
-    date: "2026-11-24",
-    lorryId: "lorry-2",
-    status: "Delivered",
-    payment: 44000,
-    paymentStatus: "Pending",
-    diesel: 9700,
-    toll: 1250,
-    driverSalary: 2600,
-    maintenance: 900,
-    other: 400,
-  },
-  {
-    id: "trip-1041",
-    tripNumber: "TR-1041",
-    pickupCompany: "Southern PetroChem",
-    pickupLocation: "Tuticorin Port Terminal",
-    deliveryCompany: "Zenith Detergents",
-    deliveryLocation: "Sriperumbudur Logistics Park",
-    chemical: "Linear Alkyl Benzene",
-    quantity: 13500,
-    unit: "Litres",
-    date: "2026-11-18",
-    lorryId: "lorry-3",
-    status: "Delivered",
-    payment: 49500,
-    paymentStatus: "Received",
-    diesel: 10800,
-    toll: 1450,
-    driverSalary: 2900,
-    maintenance: 1300,
-    other: 800,
-  },
-  {
-    id: "trip-1040",
-    tripNumber: "TR-1040",
-    pickupCompany: "Shree Chem Industries",
-    pickupLocation: "Cuddalore SIPCOT Phase II",
-    deliveryCompany: "Apex Agro Solutions",
-    deliveryLocation: "SIPCOT Industrial Estate, Hosur",
-    chemical: "Phosphoric Acid",
-    quantity: 7500,
-    unit: "Kg",
-    date: "2026-11-12",
-    lorryId: "lorry-1",
-    status: "Delivered",
-    payment: 41000,
-    paymentStatus: "Received",
-    diesel: 8900,
-    toll: 1100,
-    driverSalary: 2400,
-    maintenance: 850,
-    other: 450,
-  },
-  {
-    id: "trip-1039",
-    tripNumber: "TR-1039",
-    pickupCompany: "Kaveri Chemicals",
-    pickupLocation: "Mettur Chemical Hub, Salem",
-    deliveryCompany: "Nova Textile Mills",
-    deliveryLocation: "Perundurai Textile Park, Erode",
-    chemical: "Acetic Acid",
-    quantity: 10500,
-    unit: "Litres",
-    date: "2026-10-26",
-    lorryId: "lorry-2",
-    status: "Delivered",
-    payment: 45500,
-    paymentStatus: "Received",
-    diesel: 9900,
-    toll: 1300,
-    driverSalary: 2650,
-    maintenance: 1100,
-    other: 600,
-  },
-  {
-    id: "trip-1038",
-    tripNumber: "TR-1038",
-    pickupCompany: "Southern PetroChem",
-    pickupLocation: "Ennore Chemical Terminal, Chennai",
-    deliveryCompany: "Orbit Papers Ltd.",
-    deliveryLocation: "Pugalur Paper Corridor, Karur",
-    chemical: "Sodium Silicate",
-    quantity: 9000,
-    unit: "Kg",
-    date: "2026-10-18",
-    lorryId: "lorry-3",
-    status: "Delivered",
-    payment: 38500,
-    paymentStatus: "Pending",
-    diesel: 8200,
-    toll: 950,
-    driverSalary: 2250,
-    maintenance: 780,
-    other: 350,
-  },
-  {
-    id: "trip-1037",
-    tripNumber: "TR-1037",
-    pickupCompany: "Shree Chem Industries",
-    pickupLocation: "Manali Petrochem Zone, Chennai",
-    deliveryCompany: "Zenith Detergents",
-    deliveryLocation: "Ambattur Industrial Estate, Chennai",
-    chemical: "Caustic Soda Lye",
-    quantity: 12500,
-    unit: "Litres",
-    date: "2026-10-09",
-    lorryId: "lorry-1",
-    status: "Delivered",
-    payment: 47500,
-    paymentStatus: "Received",
-    diesel: 10300,
-    toll: 1400,
-    driverSalary: 2750,
-    maintenance: 1000,
-    other: 500,
-  },
-  {
-    id: "trip-1036",
-    tripNumber: "TR-1036",
-    pickupCompany: "Kaveri Chemicals",
-    pickupLocation: "Mettur Chemical Hub, Salem",
-    deliveryCompany: "Apex Agro Solutions",
-    deliveryLocation: "SIPCOT Industrial Estate, Hosur",
-    chemical: "Hydrogen Peroxide",
-    quantity: 8500,
-    unit: "Litres",
-    date: "2026-09-22",
-    lorryId: "lorry-2",
-    status: "Delivered",
-    payment: 40500,
-    paymentStatus: "Received",
-    diesel: 8700,
-    toll: 1050,
-    driverSalary: 2350,
-    maintenance: 920,
-    other: 400,
-  },
-  {
-    id: "trip-1035",
-    tripNumber: "TR-1035",
-    pickupCompany: "Southern PetroChem",
-    pickupLocation: "Cuddalore SIPCOT Phase II",
-    deliveryCompany: "Nova Textile Mills",
-    deliveryLocation: "Tiruppur Process Cluster",
-    chemical: "Sulphuric Acid",
-    quantity: 7000,
-    unit: "Kg",
-    date: "2026-09-14",
-    lorryId: "lorry-3",
-    status: "Delivered",
-    payment: 37500,
-    paymentStatus: "Received",
-    diesel: 7900,
-    toll: 900,
-    driverSalary: 2200,
-    maintenance: 740,
-    other: 300,
-  },
-  {
-    id: "trip-1034",
-    tripNumber: "TR-1034",
-    pickupCompany: "Shree Chem Industries",
-    pickupLocation: "Manali Petrochem Zone, Chennai",
-    deliveryCompany: "Orbit Papers Ltd.",
-    deliveryLocation: "Pugalur Paper Corridor, Karur",
-    chemical: "Methanol",
-    quantity: 13000,
-    unit: "Litres",
-    date: "2026-09-06",
-    lorryId: "lorry-1",
-    status: "Delivered",
-    payment: 46000,
-    paymentStatus: "Received",
-    diesel: 10000,
-    toll: 1300,
-    driverSalary: 2600,
-    maintenance: 980,
-    other: 550,
-  },
-  {
-    id: "trip-1033",
-    tripNumber: "TR-1033",
-    pickupCompany: "Kaveri Chemicals",
-    pickupLocation: "Mettur Chemical Hub, Salem",
-    deliveryCompany: "Zenith Detergents",
-    deliveryLocation: "Sriperumbudur Logistics Park",
-    chemical: "Sodium Hypochlorite",
-    quantity: 6500,
-    unit: "Litres",
-    date: "2026-11-04",
-    lorryId: "lorry-2",
-    status: "Cancelled",
-    payment: 0,
-    paymentStatus: "Pending",
-    diesel: 0,
-    toll: 0,
-    driverSalary: 0,
-    maintenance: 0,
-    other: 0,
+    id: "cat-packaged-cargo",
+    name: "Packaged Cargo",
+    slug: "packaged-cargo",
+    description:
+      "Heavy carrier transport for HDPE chemical drums, IBC totes, and palletized chemical flakes.",
+    handlingStandard: "Moisture-Proof Lashing",
+    active: true,
   },
 ];
+
+export const defaultServiceCatalog: ServiceOffering[] = [
+  {
+    id: "svc-acids",
+    categoryId: "cat-bulk-liquid",
+    tag: "Bulk Liquid Tankers",
+    title: "Industrial Acid & Corrosive Transportation",
+    description:
+      "Specialized haulage of Sulphuric Acid, Hydrochloric Acid, Phosphoric Acid, and Acetic Acid in rubber-lined and SS-316L stainless steel tankers.",
+    rateLabel: "Fixed trip pricing by route & tonnage",
+    capacityRange: "18,000 L – 24,000 L",
+    image: "/images/lorry-bharatbenz-tanker.jpg",
+    iconName: "FlaskConical",
+    points: [
+      "Corrosion-resistant lining & pressure-tested valves",
+      "Sealed top manways and leak-proof discharge manifolds",
+      "Compliant with hazardous goods highway regulations",
+    ],
+    active: true,
+    featured: true,
+  },
+  {
+    id: "svc-alkalis",
+    categoryId: "cat-specialty-liquids",
+    tag: "Specialty Liquids",
+    title: "Alkalis, Peroxides & Industrial Solvents",
+    description:
+      "Dedicated contamination-free transit for Caustic Soda Lye, Hydrogen Peroxide, Methanol, Sodium Hypochlorite, and Linear Alkyl Benzene.",
+    rateLabel: "Contract & spot tanker rates",
+    capacityRange: "18,000 L – 24,000 L",
+    image: "/images/lorry-tata-tanker.jpg",
+    iconName: "Droplets",
+    points: [
+      "Pre-loading tank washout and purity verification",
+      "Dedicated vehicle allocation to prevent cross-contamination",
+      "Insulated barrel options for temperature-sensitive grades",
+    ],
+    active: true,
+    featured: true,
+  },
+  {
+    id: "svc-b2b-direct",
+    categoryId: "cat-b2b-direct",
+    tag: "Direct B2B Transit",
+    title: "Company-to-Company Direct Delivery",
+    description:
+      "Point-to-point industrial delivery directly from your loading facility to the buyer plant with zero intermediate warehousing or transshipment.",
+    rateLabel: "All-inclusive fixed trip quote",
+    capacityRange: "Up to 24,000 L / 16,000 Kg",
+    image: "/images/chemical-plant-loading.jpg",
+    iconName: "Building2",
+    points: [
+      "Direct gate-to-gate dispatch scheduling",
+      "Fixed pre-agreed trip pricing with no hidden surcharges",
+      "Signed Proof of Delivery (POD) upon unloading",
+    ],
+    active: true,
+    featured: true,
+  },
+  {
+    id: "svc-packaged",
+    categoryId: "cat-packaged-cargo",
+    tag: "Packaged Cargo",
+    title: "Drum, IBC Tote & Chemical Flake Logistics",
+    description:
+      "16,000 Kg heavy carrier service for Caustic Soda Flakes, Sodium Silicate, HDPE chemical drums, and palletized IBC totes.",
+    rateLabel: "Per-trip full-truck carrier tariff",
+    capacityRange: "Up to 16,000 Kg",
+    image: "/images/lorry-ashok-carrier.jpg",
+    iconName: "PackageCheck",
+    points: [
+      "Heavy-duty cargo lashing and moisture-proof tarpaulins",
+      "Safe forklift & dock loading coordination",
+      "Ideal for medium-volume industrial chemical consignments",
+    ],
+    active: true,
+    featured: false,
+  },
+];
+
+export const defaultWebsiteContent: WebsiteContent = {
+  heroBadge: "PESO Certified • Dedicated 3-Lorry Chemical Fleet",
+  heroTitle: "Safe, Reliable Industrial Chemical Transportation",
+  heroSubtitle:
+    "delivers bulk acids, caustic alkalis, peroxides, and industrial chemicals directly from loading plant to delivery company with specialized tankers and hazmat-certified drivers.",
+  heroCtaText: "Get Started",
+  heroImage: "/images/hero-chemical-tanker.jpg",
+  promoBannerTitle: "Direct Loading Plant to Delivery Company Dispatch",
+  promoBannerSubtitle:
+    "Book verified bulk chemical tankers with sealed valves, hazmat-trained drivers, and transparent fixed trip pricing.",
+  introEyebrow: "About",
+  introTitle: "Precision Chemical Logistics Built Around Safety & Punctuality",
+  introDescription:
+    "bridges chemical manufacturers and industrial consumers across major South Indian manufacturing corridors. We operate our own 3 dedicated lorries so every shipment is handled with strict accountability, sealed valves, and zero third-party delays.",
+  introImage: "/images/chemical-plant-loading.jpg",
+  servicesSectionTitle: "End-to-End Chemical & Industrial Transport",
+  trustHighlights: [
+    {
+      value: "3 Specialized Lorries",
+      label: "SS-316L, Rubber-Lined & Drum Carriers",
+    },
+    {
+      value: "Since 2016",
+      label: "Trusted Industrial Chemical Haulage",
+    },
+    {
+      value: "100% Direct Transit",
+      label: "Loading Company to Delivery Company",
+    },
+    {
+      value: "24/7 Hazmat Support",
+      label: "Control Desk: +91 98430 11200",
+    },
+  ],
+};
 
 export const sampleData: TransportData = {
   trips: sampleTrips,
@@ -582,6 +457,71 @@ export function getMonthlySeries(trips: Trip[]) {
     months.set(month, current);
   }
   return [...months.values()].sort((a, b) => a.month.localeCompare(b.month));
+}
+
+export const DEFAULT_LORRY_IMAGE = "/images/lorry-tata-tanker.jpg";
+
+const LEGACY_IMAGE_PATH_MAP: Record<string, string> = {
+  "/images/lorry-tata-tanker.png": "/images/lorry-tata-tanker.jpg",
+  "/images/lorry-bharatbenz-tanker.png": "/images/lorry-bharatbenz-tanker.jpg",
+  "/images/lorry-ashok-carrier.png": "/images/lorry-ashok-carrier.jpg",
+  "/images/hero-chemical-tanker.png": "/images/hero-chemical-tanker.jpg",
+  "/images/chemical-plant-loading.png": "/images/chemical-plant-loading.jpg",
+};
+
+/**
+ * Normalizes legacy `.png` local asset paths (for example from stale client storage)
+ * to the valid `.jpg` files in `public/images/` and falls back safely when empty.
+ */
+export function normalizeLocalImagePath(
+  imagePath: string | undefined,
+  fallback = DEFAULT_LORRY_IMAGE,
+): string {
+  const trimmed = imagePath?.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith("data:") || /^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  const withLeadingSlash = trimmed.startsWith("images/") ? `/${trimmed}` : trimmed;
+  const [pathname = ""] = withLeadingSlash.split(/(?=[?#])/);
+  const mapped = LEGACY_IMAGE_PATH_MAP[pathname.toLowerCase()];
+  if (mapped) return mapped;
+
+  return withLeadingSlash;
+}
+
+/**
+ * Replaces a broken `<img>` source once with a verified local asset, preventing error loops.
+ */
+export function handleLocalImageError(img: HTMLImageElement, fallback = DEFAULT_LORRY_IMAGE) {
+  if (img.dataset["fallbackApplied"] === "true") return;
+  img.dataset["fallbackApplied"] = "true";
+  img.src = fallback;
+}
+
+export const LEGACY_COMPANY_PHONE = "+91 44 2815 6420";
+export const LEGACY_COMPANY_EMAIL = "dispatch@chemlinelogistics.in";
+
+/**
+ * Merges partial company data with `defaultCompanyDetails` and upgrades
+ * legacy default contact values in stale client storage or DB snapshots.
+ */
+export function normalizeCompanyDetails(company?: Partial<CompanyDetails>): CompanyDetails {
+  const merged = company ? { ...defaultCompanyDetails, ...company } : defaultCompanyDetails;
+  const trimmedPhone = merged.phone.trim();
+  const trimmedEmail = merged.email.trim();
+  return {
+    ...merged,
+    phone:
+      !trimmedPhone || trimmedPhone === LEGACY_COMPANY_PHONE
+        ? defaultCompanyDetails.phone
+        : trimmedPhone,
+    email:
+      !trimmedEmail || trimmedEmail.toLowerCase() === LEGACY_COMPANY_EMAIL
+        ? defaultCompanyDetails.email
+        : trimmedEmail,
+  };
 }
 
 export function getLorry(trip: Trip, fleet: Lorry[]) {
